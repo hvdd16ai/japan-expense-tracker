@@ -1356,7 +1356,8 @@ total：收據最下方的【最終實付合計】（お支払い合計、合計
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }, ...imageParts] }]
+        contents: [{ parts: [{ text: prompt }, ...imageParts] }],
+        generationConfig: { temperature: 0 }
       })
     }
   )
