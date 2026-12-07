@@ -837,6 +837,7 @@ function switchToTrip(idx) {
     initFirebase()
   }
   showToast(`已切換至「${trip.name}」`)
+  switchTab('expenses')
 }
 
 function saveCurrentTrip() {
