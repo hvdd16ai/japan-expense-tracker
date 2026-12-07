@@ -127,10 +127,12 @@
       <div class="settings-group">
         <div class="settings-group-label">我的旅行</div>
         <div id="trip-list"></div>
-        <div class="payer-add-row" style="gap:6px">
-          <input type="text" id="trip-name-input" class="payer-add-input" placeholder="旅行名稱（如：日本 2027）" style="flex:1.5">
-          <input type="text" id="trip-id-input" class="payer-add-input" placeholder="代碼（如：TOKYO01）" style="flex:1;text-transform:uppercase;letter-spacing:1px">
-          <button class="btn-payer-add" onclick="addSavedTrip()">新增</button>
+        <div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px">
+          <input type="text" id="trip-name-input" class="payer-add-input" placeholder="旅行名稱（如：北海道 2027）" style="width:100%;box-sizing:border-box">
+          <div style="display:flex;gap:8px">
+            <input type="text" id="trip-id-input" class="payer-add-input" placeholder="代碼（如：TOKYO01）" style="flex:1;text-transform:uppercase;letter-spacing:1px">
+            <button class="btn-payer-add" onclick="addSavedTrip()">新增</button>
+          </div>
         </div>
         <div style="padding:4px 16px 8px">
           <button class="btn-sm" onclick="saveCurrentTrip()" style="color:var(--ok);width:100%;padding:8px">＋ 將目前旅行加入清單</button>
