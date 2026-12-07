@@ -831,7 +831,11 @@ function switchToTrip(idx) {
   renderTripList()
   const tripIdEl = document.getElementById('setting-tripid')
   if (tripIdEl) { tripIdEl.disabled = false; tripIdEl.value = trip.tripId; tripIdEl.disabled = true }
-  initFirebase()
+  if (db) {
+    setupRealtimeSync()
+  } else {
+    initFirebase()
+  }
   showToast(`已切換至「${trip.name}」`)
 }
 
