@@ -127,14 +127,10 @@
       <div class="settings-group">
         <div class="settings-group-label">我的旅行</div>
         <div id="trip-list"></div>
-        <div class="settings-row">
-          <span class="settings-row-label">名稱</span>
-          <input type="text" id="trip-name-input" class="settings-input" placeholder="如：北海道 2027">
-        </div>
-        <div class="settings-row">
-          <span class="settings-row-label">代碼</span>
-          <input type="text" id="trip-id-input" class="settings-input" placeholder="如：TOKYO01" style="text-transform:uppercase;letter-spacing:1px">
-          <button class="btn-sm" onclick="addSavedTrip()" style="color:var(--accent);white-space:nowrap;padding:0 12px;margin-left:6px">新增</button>
+        <div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px">
+          <input type="text" id="trip-name-input" style="background:var(--surface);border:none;border-radius:var(--radius-sm);padding:10px 12px;font-size:15px;color:var(--text);width:100%;box-sizing:border-box" placeholder="旅行名稱（如：北海道 2027）">
+          <input type="text" id="trip-id-input" style="background:var(--surface);border:none;border-radius:var(--radius-sm);padding:10px 12px;font-size:15px;color:var(--text);width:100%;box-sizing:border-box;text-transform:uppercase;letter-spacing:1px" placeholder="旅行代碼（如：TOKYO01）">
+          <button onclick="addSavedTrip()" style="background:var(--accent);color:#fff;border-radius:var(--radius-sm);padding:10px;font-size:15px;font-weight:600;width:100%">新增旅行</button>
         </div>
         <div style="padding:4px 16px 8px">
           <button class="btn-sm" onclick="saveCurrentTrip()" style="color:var(--ok);width:100%;padding:8px">＋ 將目前旅行加入清單</button>
