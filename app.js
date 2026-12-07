@@ -11,7 +11,7 @@ const PMETHODS = ['現金', '信用卡', 'Suica（IC卡）', 'PayPay', '全支�
 
 // ── State ────────────────────────────────────────────────────────
 let expenses = []
-let settings = { exchangeRate: 0.22, geminiApiKey: '', payers: ['我', 'yh', 'carol', 'ruby', 'jason'], cards: ['富邦J', '永豐大戶', '星展'], firebaseConfig: { apiKey: '', projectId: '' }, tripId: '' }
+let settings = { exchangeRate: 0.22, geminiApiKey: '', payers: ['我', 'yh', 'carol', 'ruby', 'jason'], cards: ['富邦J', '永豐大戶', '星展'], firebaseConfig: { apiKey: '', projectId: '' }, tripId: '', savedTrips: [] }
 let editingId = null
 let scanFiles = []
 let scanResult = null
@@ -25,6 +25,7 @@ function load() {
   try { expenses = JSON.parse(localStorage.getItem('expenses') || '[]') } catch { expenses = [] }
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem('settings') || '{}') } } catch {}
   if (!Array.isArray(settings.payers) || settings.payers.length === 0) settings.payers = ['我']
+  if (!Array.isArray(settings.savedTrips)) settings.savedTrips = []
   // 合併預設付款人和信用卡（不覆蓋已有的）
   const defaultPayers = ['我', 'yh', 'carol', 'ruby', 'jason']
   const defaultCards  = ['富邦J', '永豐大戶', '星展']
@@ -715,6 +716,7 @@ function renderSettings() {
   updateRateHint()
   renderPayerList()
   renderCardList()
+  renderTripList()
   const cfg = settings.firebaseConfig || {}
   const connected = isFirebaseReady()
   document.getElementById('setting-fbkey').value = cfg.apiKey || ''
@@ -781,6 +783,70 @@ function removeCard(idx) {
   settings.cards.splice(idx, 1)
   save()
   renderCardList()
+}
+
+// ── Trip list ─────────────────────────────────────────────────────
+function renderTripList() {
+  const el = document.getElementById('trip-list')
+  if (!el) return
+  if (settings.savedTrips.length === 0) {
+    el.innerHTML = '<div style="padding:8px 16px;font-size:13px;color:var(--text3)">尚無儲存的旅行</div>'
+    return
+  }
+  el.innerHTML = settings.savedTrips.map((t, idx) => {
+    const isActive = t.tripId === settings.tripId
+    return `<div class="payer-chip" style="${isActive ? 'background:rgba(0,122,255,0.12);' : ''}">
+      <span style="${isActive ? 'color:var(--accent);font-weight:600' : ''}">${esc(t.name)} <span style="font-size:11px;color:var(--text3)">${esc(t.tripId)}</span></span>
+      ${!isActive ? `<button class="payer-chip-delete" style="color:var(--accent);font-size:12px;min-width:36px" onclick="switchToTrip(${idx})">切換</button>` : '<span style="font-size:11px;color:var(--accent);padding:0 4px">使用中</span>'}
+      <button class="payer-chip-delete" onclick="removeSavedTrip(${idx})" aria-label="刪除">×</button>
+    </div>`
+  }).join('')
+}
+
+function addSavedTrip() {
+  const nameEl = document.getElementById('trip-name-input')
+  const idEl = document.getElementById('trip-id-input')
+  const name = nameEl.value.trim()
+  const tripId = idEl.value.trim().toUpperCase()
+  if (!name || !tripId) return showToast('請輸入旅行名稱和代碼')
+  if (settings.savedTrips.some(t => t.tripId === tripId)) return showToast('此代碼已存在')
+  settings.savedTrips.push({ name, tripId })
+  nameEl.value = ''
+  idEl.value = ''
+  save()
+  renderTripList()
+}
+
+function removeSavedTrip(idx) {
+  settings.savedTrips.splice(idx, 1)
+  save()
+  renderTripList()
+}
+
+function switchToTrip(idx) {
+  const trip = settings.savedTrips[idx]
+  if (!trip) return
+  settings.tripId = trip.tripId
+  save()
+  renderTripList()
+  document.getElementById('setting-tripid').value = trip.tripId
+  if (isFirebaseReady()) {
+    if (fsUnsubscribe) { fsUnsubscribe(); fsUnsubscribe = null }
+    connectFirebase()
+  }
+  showToast(`已切換至「${trip.name}」`)
+}
+
+function saveCurrentTrip() {
+  const name = document.getElementById('trip-name-input').value.trim()
+  const tripId = settings.tripId
+  if (!name || !tripId) return showToast('請先連接 Firebase，再輸入旅行名稱')
+  if (settings.savedTrips.some(t => t.tripId === tripId)) return showToast('此旅行已在清單中')
+  settings.savedTrips.push({ name, tripId })
+  document.getElementById('trip-name-input').value = ''
+  save()
+  renderTripList()
+  showToast('已儲存至旅行清單')
 }
 
 function populateCardSelect(selectId) {
