@@ -1419,21 +1419,28 @@ total：收據最下方的【最終實付合計】（お支払い合計、合計
 
   const imageParts = base64Array.map(b64 => ({ inlineData: { mimeType: 'image/jpeg', data: b64 } }))
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }, ...imageParts] }],
-        generationConfig: { temperature: 0 }
-      })
-    }
-  )
+  const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash']
+  let res, lastErr
+  for (const model of models) {
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, ...imageParts] }],
+          generationConfig: { temperature: 0 }
+        })
+      }
+    )
+    if (res.ok) break
+    const err = await res.json().catch(() => ({}))
+    lastErr = err?.error?.message || `HTTP ${res.status}`
+    if (res.status !== 503 && res.status !== 429 && !lastErr.includes('high')) break
+  }
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err?.error?.message || `HTTP ${res.status}`)
+    throw new Error(lastErr || `HTTP ${res.status}`)
   }
 
   const data = await res.json()
