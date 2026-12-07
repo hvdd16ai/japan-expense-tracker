@@ -452,7 +452,7 @@ input, select, textarea { font-family: var(--font); }
 .item-row-bottom { display: flex; gap: 6px; align-items: center; }
 .item-row input, .item-row select {
   background: var(--surface); border: none; border-radius: var(--radius-sm);
-  padding: 9px 10px; font-size: 14px; color: var(--text);
+  padding: 9px 10px; font-size: 16px; color: var(--text);
 }
 .item-name { flex: 1; min-width: 0; }
 .item-qty { width: 58px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
